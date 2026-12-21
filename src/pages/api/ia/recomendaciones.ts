@@ -60,7 +60,7 @@ export const POST = seguro(async ({ request, locals }) => {
       LEFT JOIN lista_canciones lc ON lc.cancion_id = c.id AND lc.lista_id = ?
      WHERE c.activa = 1 AND g.nombre <> 'Jingles'
      ORDER BY c.id
-     LIMIT 1000
+     LIMIT 5000
   `, [listaId ?? 0]);
 
   // Solo se recomiendan canciones que de verdad pueden sonar: con AzuraCast conectado, las que están en su
