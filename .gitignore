@@ -32,7 +32,9 @@ secrets/
 /database/g1_radio.sql
 
 # Multimedia pending redistribution authorization
-/public/audio/
+/public/audio/*
+!/public/audio/pautas/
+!/public/audio/hora/
 /public/img/
 /public/iconos/
 /public/favicon.svg

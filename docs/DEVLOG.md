@@ -98,6 +98,13 @@
 **Después:** al desplegarlo salió «No hay canciones candidatas»: la consulta leía solo 1000 filas y las ~30 canciones de Jamendo (las únicas con audio en la EC2) quedaban fuera. Subimos el límite (c4a9f8f), relajamos el filtro de 2 h cuando vacía la lista y añadimos una cadena de modelos (3.5 Flash-Lite → 3.1 Flash-Lite → 3.5 Flash).
 **Resultado:** a las 11:49 `/ia` en https://18-190-13-169.sslip.io respondió con gemini-3.5-flash-lite en 1489 ms y 8 sugerencias.
 
+### 2026-12-21 · Jhosep Emilio Paniagua Ferrel (pautas sin audio)
+
+**Intentamos:** lanzar las cuñas, el ID y la hora exacta desde la cabina en la EC2.
+**Salió mal:** la música bajaba un segundo y volvía sin que sonara nada. El repositorio excluía toda la carpeta `public/audio/`, así que en el servidor no existían `audio/pautas/*.mp3` ni `audio/hora/*.mp3`: el navegador recibía 404 y la pauta terminaba al instante.
+**Decidimos:** versionar solo los audios propios de la tanda (17 cuñas y avisos, 28 piezas de la hora exacta, 3,3 MB) y mantener excluido el resto de la carpeta.
+**Evidencia:** commit de esta entrada; tras `git pull` y reconstruir, `/audio/pautas/p01.mp3` responde 200.
+
 ---
 
 ## C. Cierre
