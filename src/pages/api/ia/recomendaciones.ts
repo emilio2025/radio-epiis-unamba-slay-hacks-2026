@@ -181,7 +181,30 @@ export const POST = seguro(async ({ request, locals }) => {
   } catch (e: any) {
     if (e instanceof GeminiApiError) {
       console.error(JSON.stringify({ event: 'radio_epiis.gemini_error', model, provider_code: e.providerCode, status: e.status }));
-      return error(e.status, 'No se pudo completar la recomendacion con Gemini.', e.message);
+      // Respaldo: si Gemini no responde, el locutor recibe la seleccion del recomendador por reglas (sin IA),
+      // marcada como tal. Nada sale al aire sin su aprobacion, igual que con Gemini.
+      const items = candidatos.slice(0, limite).map((c) => {
+        const base = rankingBase.find((r: any) => Number(r.id) === c.id);
+        return {
+          ...c,
+          motivo: `Sin IA: ${((base?.razones ?? []) as string[]).join('; ') || 'Mejor puntuación por reglas'}.`.slice(0, 260),
+          afinidad_gemini: c.puntuacion_base,
+        };
+      });
+      return json({
+        proveedor: 'Respaldo sin IA (reglas)',
+        modelo: `${model} no disponible`,
+        interfaz: 'Recomendador por reglas',
+        respaldo: true,
+        latencia_ms: Date.now() - started,
+        contexto,
+        resumen: `Gemini no respondió (${e.message.slice(0, 120)}). Se muestra la selección del recomendador sin IA; vuelve a consultar en un momento.`,
+        introduccion: '',
+        total_candidatas: candidatos.length,
+        total_recomendadas: items.length,
+        tokens: { entrada: null, salida: null, total: null },
+        items,
+      });
     }
     throw e;
   }

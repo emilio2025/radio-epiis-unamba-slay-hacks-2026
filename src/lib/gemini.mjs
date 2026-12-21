@@ -91,7 +91,10 @@ export async function recommendWithGemini({
     store: false,
   };
 
+  // Gemini responde 503 (alta demanda) o 429 de forma pasajera: se reintenta dos veces con espera creciente.
+  const ESPERAS_MS = [1500, 4000];
   let response;
+  for (let intento = 0; ; intento++) {
   try {
     response = await fetchImpl(ENDPOINT, {
       method: 'POST',
@@ -108,6 +111,9 @@ export async function recommendWithGemini({
       ? 'Gemini excedio el tiempo maximo de respuesta.'
       : 'No se pudo establecer conexion con Gemini.';
     throw new GeminiApiError(message, 502, cause?.name ?? 'NETWORK_ERROR');
+  }
+  if (![429, 500, 503].includes(response.status) || intento >= ESPERAS_MS.length) break;
+  await new Promise((r) => setTimeout(r, ESPERAS_MS[intento]));
   }
 
   const data = await response.json().catch(() => ({}));
