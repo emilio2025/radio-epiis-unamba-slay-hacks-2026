@@ -1,8 +1,15 @@
-# ADR-0003: Integración de Google Gemini 3.5 Flash-Lite
+# ADR-0004: Recomendaciones musicales con Gemini 3.5 Flash-Lite desde el backend, con aprobación del locutor
 
-- Estado: Aceptada con validación experimental.
-- Fecha de decisión y validación: 2026-12-07.
-- Responsable de la entrega SLAY HACKS: Jhosep Emilio Paniagua Ferrel.
+Estado: aceptada con validación experimental · Autor: Jhosep Emilio Paniagua Ferrel · Fecha: 2026-12-07
+
+**¿Incluir o descartar la IA en cada función?**
+
+| Función | ¿IA? | Razón |
+|---|---|---|
+| Recomendar canciones al locutor según el programa, la rotación y los pedidos | Sí | Mejoró el cumplimiento de 75 % a 95 % frente a la regla fija (ver Evidencia) |
+| Reloj del AutoDJ, cola y paso de canciones | No | Debe ser determinista y en tiempo real; una latencia de 1,7 s no es aceptable al aire |
+| Autenticación, parrilla y registro de emisiones | No | Reglas exactas; no hay nada que inferir |
+| Voces de pautas e ID de la emisora | IA generativa fuera de línea (ElevenLabs) | Se generaron una vez como archivos; no se llama a la IA en tiempo de ejecución |
 
 ## Contexto
 
@@ -14,11 +21,13 @@ Integrar Google Gemini API mediante Interactions API, usando `gemini-3.5-flash-l
 
 Antes de invocar el modelo, el backend consulta MySQL y construye una lista limitada de canciones candidatas. Gemini recibe metadatos musicales y contadores agregados, no datos personales de oyentes. El backend valida que cada ID devuelto pertenezca a las candidatas y que no haya duplicados. El locutor aprueba manualmente cada canción antes de encolarla.
 
-## Alternativas consideradas
+## Opciones consideradas
 
-- OpenAI API: proveedor alternativo viable, no seleccionado para esta entrega.
-- Anthropic Claude API: proveedor alternativo viable, no seleccionado para esta entrega.
-- Recomendador determinista local: se conserva como prefiltrado, línea base y respaldo; no se presenta como modelo generativo.
+| Opción | A favor | En contra |
+|---|---|---|
+| Recomendador determinista sin IA (reglas por rotación y artista) | 1,2 ms de latencia, costo cero, siempre disponible | 15/20 casos aprobados; falla en diversidad de artistas y secuencia musical |
+| Gemini 3.5 Flash-Lite desde el backend | 19/20 casos aprobados; salida estructurada validable | 1,7 s de latencia media; depende de la API de Google; costo por token |
+| Otros proveedores (OpenAI, Anthropic Claude) | Alternativas viables | No se evaluaron con el conjunto de 20 casos en el plazo de la hackatón |
 
 ## Validación experimental
 
@@ -33,6 +42,12 @@ El 2026-12-07 se ejecutaron 20 solicitudes reales secuenciales contra Gemini y s
 
 El resultado mide cumplimiento operativo de los criterios automatizados del conjunto de prueba, no calidad musical universal ni preferencia humana. Los datos de MySQL utilizados para la evaluación son sintéticos de demostración. Ver `docs/IA_VALIDACION.md`.
 
+## Qué pasa cuando se equivoca o falla
+
+- El backend descarta cualquier ID que no esté entre las candidatas de MySQL y los duplicados, así que el modelo no puede inventar canciones.
+- El locutor aprueba cada canción antes de encolarla; una mala recomendación no llega al aire sola.
+- Si Gemini no responde, la radio sigue con el AutoDJ y el locutor puede usar el recomendador determinista.
+
 ## Consecuencias
 
 - La generación depende de conectividad y disponibilidad de Google Gemini API.
@@ -42,3 +57,7 @@ El resultado mide cumplimiento operativo de los criterios automatizados del conj
 - La generación añade latencia frente al recomendador determinista.
 - La cuota y el costo dependen del nivel de facturación y de las tarifas vigentes del proveedor.
 - El locutor conserva la decisión final sobre cada canción recomendada.
+
+## Evidencia
+
+- [IA_VALIDACION.md](../IA_VALIDACION.md) y [`docs/evidence/gemini-summary.json`](../evidence/gemini-summary.json): 20 casos, aciertos, latencia, tokens y costo, con el caso fallido conservado.

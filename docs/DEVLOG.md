@@ -1,27 +1,90 @@
-# DEVLOG — Radio EPIIS / SLAY HACKS 2026
+# DEVLOG — Radio EPIIS con IA · SLAY HACKS 2026
 
-**Participante declarado:** Jhosep Emilio Paniagua Ferrel (modalidad individual).
+**Autor de las entradas:** Jhosep Emilio Paniagua Ferrel (modalidad declarada en la hackatón: individual).
 
-## Procedencia y alcance
+**Procedencia.** El proyecto de partida es Radio EPIIS, trabajo académico del Grupo 1 (G1 NOOBMASTER) del curso de Interacción Humano Computador de la UNAMBA, cuyo README acredita a Jhosep Emilio Paniagua Ferrel y Jeancarlos David Barauna Lucana. Esta bitácora registra la adaptación a SLAY HACKS (IA, AWS y observabilidad) y no atribuye todo el código previo a la adaptación. El historial de commits empieza con la importación del 2026-12-06; no se reconstruye un historial anterior inexistente.
 
-El proyecto de partida es el trabajo académico Radio EPIIS del Grupo 1 (G1 NOOBMASTER), curso de Interacción Humano Computador de UNAMBA. El README original acredita a Jhosep Emilio Paniagua Ferrel y Jeancarlos David Barauna Lucana. Esta bitácora registra los hitos de la adaptación a SLAY HACKS, no atribuye todo el código previo al participante ni reconstruye un historial Git inexistente. Se utilizó asistencia de IA durante la preparación de código, scripts y documentación.
+---
 
-## 2026-12-06 (hora de Perú)
+## A. Ficha
 
-- Despliegue del sistema existente en EC2 (us-east-2), Ubuntu, Docker Compose, Astro/Node.js y MySQL 8.4. Se verificó `/api/salud` y la biblioteca inicial de 1,000 canciones de demostración.
-- Dominio DuckDNS y TLS mediante Caddy; Nginx y MySQL quedaron en la red interna de Docker. Se conservó el volumen de MySQL.
-- Integración de Google Gemini mediante Interactions API, con candidatas de MySQL, respuesta estructurada y aprobación del locutor antes de encolar. Tras problemas de disponibilidad con Hydrogen y Flash, se verificó `gemini-3.5-flash-lite`.
-- Compilación V4.2: 20 pruebas del recomendador y 4 pruebas unitarias de integración, todas aprobadas. Se corrigió un error del resumen del evaluador. Se verificó una inferencia real y el rechazo HTTP 401 del endpoint de IA sin sesión.
-- Evaluación comparativa de 20 casos: 15/20 sin IA y 19/20 con Gemini. Se conservó el caso fallido. Resumen generado el 7 de diciembre a las 00:16:43 UTC (6 de diciembre en Perú).
-- CloudWatch Agent instalado con rol IAM de instancia. Se observaron solicitudes, errores 5xx y latencia, eventos HTTP 200, retención de 7 días y alarma 5xx configurada. No se indujo una transición ALARM.
-- Exportación del código de producción, verificación SHA-256 y revisión preliminar de secretos y sesiones. Se consolidó la documentación para la publicación.
+**El problema y para quién.** Las radios universitarias y comunitarias de Apurímac las operan estudiantes y locutores sin formación técnica. Las herramientas de radio de código abierto, como AzuraCast, están pensadas para técnicos. El locutor necesita saber qué suena, qué viene y qué poner al aire sin repetir siempre los mismos artistas ni dejar de lado los pedidos de los oyentes.
 
-## Evidencias y limitaciones
+**Por qué lo elegimos (evidencia).** Radio EPIIS ya opera como la radio de la Escuela de Ingeniería Informática y Sistemas de la UNAMBA (proyecto del curso de IHC). Hoy el locutor arma la selección musical a mano, y los oyentes envían pedidos y saludos que hay que atender durante el programa; las pruebas de usabilidad del curso (Think-Aloud y SUS) se hicieron sobre la versión académica.
 
-- [Evaluación IA](IA_VALIDACION.md) y [ADR de modelo](adr/ADR-0003-modelo-ia.md).
-- [Despliegue](DEPLOYMENT_AWS.md) y [ADR de seguridad y observabilidad](adr/ADR-0004-seguridad-observabilidad.md).
-- [Índice de evidencias](evidence/README.md).
-- Datos iniciales sintéticos; el 95 % mide criterios operativos, no preferencia humana.
-- La alarma no detecta por sí sola la caída completa de la instancia; no se ha demostrado su transición ALARM.
-- La revisión de secretos fue preliminar. La redistribución pública y la licencia del código preexistente requieren autorización; véase [atribuciones](LICENCIAS_Y_ATRIBUCIONES.md).
-- Registrar en una entrada nueva, con la fecha real, la publicación y la entrega en Devpost una vez realizadas. No registrar hitos no ejecutados como completados.
+**Hackatón elegida y por qué.** SLAY HACKS 2026 (cierre 7 dic, 5:00 p. m. hora de Perú): es solo para estudiantes, de tema libre con IA para un problema real, y acepta un sistema existente mejorado con IA.
+
+**Criterios de evaluación y cómo los cumplimos.**
+
+| Criterio | Pts | Cómo lo cumplimos |
+|---|---:|---|
+| Innovación y creatividad | 30 | Recomendaciones musicales con IA para el locutor, con la decisión final en manos humanas |
+| Ejecución técnica y complejidad | 30 | Monolito modular en AWS EC2 con Docker, HTTPS, MySQL, CloudWatch y 20 casos de evaluación de la IA |
+| Diseño y experiencia de usuario | 20 | Interfaz de tres niveles, PWA instalable y sin conexión, español y quechua |
+| Presentación e impacto | 20 | Demo pública en https://radio-epiis-unamba.duckdns.org y uso responsable de la IA (aprobación manual, sin datos personales) |
+
+**3 escenarios de calidad.**
+
+1. **Rendimiento:** con 50 usuarios a la vez consultando la biblioteca de 1000 canciones, la API responde en menos de 300 ms.
+2. **IA:** una recomendación de Gemini responde en menos de 3 s (P95 medido: 1,84 s) y solo devuelve canciones que existen en la biblioteca.
+3. **Disponibilidad y observabilidad:** si aparecen más de 3 errores 5xx en 5 minutos, la alarma de CloudWatch pasa a ALARM; si Gemini no responde, la radio sigue al aire con el AutoDJ.
+
+---
+
+## B. Bitácora
+
+### 2026-12-06 · Jhosep Emilio Paniagua Ferrel
+
+**Intentamos:** desplegar el sistema existente en AWS EC2 (us-east-2) con Docker Compose, Astro/Node.js y MySQL 8.4, con dominio DuckDNS y HTTPS.
+**Salió mal:** nada bloqueante en el despliegue; se decidió no exponer MySQL ni Nginx y que solo Caddy publique los puertos 80 y 443.
+**Decidimos:** una sola EC2 con Docker Compose y MySQL en red interna con volumen persistente. → [ADR-0001](adr/ADR-0001-estilo-arquitectonico.md), [ADR-0002](adr/ADR-0002-datos.md), [ADR-0003](adr/ADR-0003-arquitectura-infraestructura.md)
+**Evidencia:** `/api/salud` respondió con MySQL conectado y 1000 canciones · [DEPLOYMENT_AWS.md](DEPLOYMENT_AWS.md)
+
+### 2026-12-06 · Jhosep Emilio Paniagua Ferrel
+
+**Intentamos:** integrar Google Gemini por la Interactions API para recomendar canciones al locutor, con candidatas de MySQL y salida estructurada.
+**Salió mal:** `gemini-4-hydrogen` respondió HTTP 503 por alta demanda y `gemini-3.8-flash` agotó el tiempo de espera. Además, el evaluador generado con ayuda de IA tenía un error en el resumen de resultados, que se detectó al revisar los totales a mano.
+**Decidimos:** usar `gemini-3.5-flash-lite` (respondió HTTP 200, estado `completed`), validar los IDs devueltos contra las candidatas y exigir la aprobación del locutor antes de encolar. → [ADR-0004](adr/ADR-0004-componente-ia.md)
+**Evidencia:** 20 pruebas del recomendador y 4 pruebas de integración aprobadas; el endpoint de IA rechaza con HTTP 401 sin sesión.
+
+### 2026-12-07 · Jhosep Emilio Paniagua Ferrel
+
+**Intentamos:** medir si la IA justifica su costo frente al recomendador sin IA, con 20 casos reales en 5 escenarios.
+**Salió mal:** Gemini falló 1 caso (caso 11, Criolla / pedidos: no priorizó el pedido). Se conservó el fallo en lugar de presentar 20/20.
+**Decidimos:** mantener Gemini para las recomendaciones y el recomendador determinista como línea base y respaldo. → [ADR-0004](adr/ADR-0004-componente-ia.md)
+**Evidencia:** sin IA 15/20 (75 %), con Gemini 19/20 (95 %); latencia media 1,69 s, P95 1,84 s; costo estimado USD 0,037 · [IA_VALIDACION.md](IA_VALIDACION.md) · [gemini-summary.json](evidence/gemini-summary.json)
+
+### 2026-12-07 · Jhosep Emilio Paniagua Ferrel
+
+**Intentamos:** hacer observable el sistema con CloudWatch.
+**Salió mal:** la alarma trata los datos faltantes como `notBreaching`, así que no detecta por sí sola una caída total de la instancia; no se indujo una transición a ALARM.
+**Decidimos:** CloudWatch Agent en el host con rol IAM de instancia (sin claves estáticas), retención de 7 días y documentar el límite de la alarma. → [ADR-0005](adr/ADR-0005-seguridad-observabilidad.md)
+**Evidencia:** dashboard `RADIO-EPIIS-Observabilidad` con solicitudes, errores 5xx y latencia; alarma `RADIO-EPIIS-Errores-5xx` (umbral 3, 300 s) en estado OK; eventos HTTP 200 recuperados.
+
+### 2026-12-16 · Jhosep Emilio Paniagua Ferrel
+
+**Intentamos:** conectar esta versión con AzuraCast, el motor de transmisión que corre en la laptop de la cabina, sin afectar la radio del curso de IHC.
+**Salió mal:** si las dos versiones controlaran la misma estación, al aplicar la parrilla una borraría las listas de la otra. Además, el `docker-compose.yml` no pasaba al contenedor las variables de AzuraCast y Jamendo.
+**Decidimos:** crear en AzuraCast una estación aparte (`radio_epiis_ia`, zona horaria America/Lima) con su propia clave de API, y pasar `AZURACAST_URL`, `AZURACAST_ESTACION`, `AZURACAST_KEY` y `JAMENDO_CLIENT_ID` al servicio `app`.
+**Evidencia:** estación creada en el panel de AzuraCast; la configuración de variables queda como paso pendiente en la EC2.
+
+### 2026-12-20 · Jhosep Emilio Paniagua Ferrel
+
+**Intentamos:** dejar el repositorio listo para la entrega del curso AIS86.
+**Salió mal:** los ADR no seguían los cuatro temas ni la plantilla del curso, faltaba la licencia y el devlog no tenía las partes A, B y C.
+**Decidimos:** copiar el repositorio a la cuenta del autor, reordenar los ADR (estilo, datos, arquitectura e infraestructura, IA y uno complementario de seguridad), agregar la licencia MIT, completar este devlog y marcar con la etiqueta `hackaton-envio` el estado del código al cierre de la hackatón.
+**Evidencia:** commits del 2026-12-20 en este repositorio.
+
+---
+
+## C. Cierre
+
+**Diagrama final (C4):** [contexto](C4-context.md) y [contenedores](C4-containers.md).
+
+**Qué cambió respecto al plan y por qué.** El plan inicial era una radio académica en Railway que dependía de la laptop de la cabina. Para la hackatón y el curso se movió a AWS EC2 (componente propio en AWS, siempre disponible y observable) y se añadió la IA solo donde los números la justificaron: las recomendaciones al locutor. El AutoDJ quedó determinista.
+
+**Crédito consumido.** IA: la evaluación de 20 casos usó 47 121 tokens de entrada y 9 154 de salida, unos USD 0,037. AWS: una EC2 `m7i-flex.large` con EBS y CloudWatch dentro del crédito disponible; el monto exacto se consulta en AWS Billing y no se registró en este devlog.
+
+**Qué haríamos distinto.** Medir la IA con oyentes reales además del evaluador automático; agregar una alarma de "sin datos" para detectar la caída de la instancia; restringir SSH desde el primer día; registrar el costo de AWS semana a semana.
+
+**Cómo usamos la IA para programar.** Se usaron asistentes de IA para generar código, scripts del evaluador y documentación. Funcionó para acelerar la integración con Gemini y la configuración de Docker y CloudWatch. No funcionó a ciegas: el evaluador generado tenía un error en el resumen, que se detectó revisando los totales, y todo resultado de la IA se verificó contra la app desplegada antes de reportarlo.

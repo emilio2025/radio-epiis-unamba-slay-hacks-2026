@@ -1,4 +1,4 @@
-# ADR-0004: Seguridad y observabilidad
+# ADR-0005: Seguridad y observabilidad (complementario)
 
 - Estado: Aceptada e implementada con riesgos documentados.
 - Fecha de actualización: 2026-12-07.

@@ -8,6 +8,34 @@
 
 Sistema web completo de una radio: AutoDJ real, biblioteca de 1000 canciones en MySQL, parrilla, pedidos de oyentes y estadísticas. Interfaz de tres niveles (básico, intermedio y avanzado) con el diseño «V8» del prototipo en Figma. Instalable como app (PWA) y funciona sin conexión.
 
+## Proyecto final · AIS86 Arquitectura de Software (UNAMBA, 2026-II)
+
+Esta sección reúne lo que pide el curso. Repositorio de entrega: https://github.com/emilio2025/radio-epiis-unamba-slay-hacks-2026 (copia del repositorio de trabajo [222174-Johan/radio-epiis-unamba-slay-hacks-2026](https://github.com/222174-Johan/radio-epiis-unamba-slay-hacks-2026)).
+
+- **Hackatón elegida:** SLAY HACKS 2026 (solo estudiantes, IA para un problema real; cierre el 7 de diciembre a las 5:00 p. m. hora de Perú).
+- **Envío en Devpost:** _PENDIENTE: pegar aquí el enlace del envío (devpost.com/software/…)._
+- **Código enviado a la hackatón:** etiqueta de git [`hackaton-envio`](../../tree/hackaton-envio) (estado del código al cierre; las mejoras posteriores son solo para el curso).
+- **Licencia:** [MIT](LICENSE) para el código; audios e imágenes según [atribuciones](docs/LICENCIAS_Y_ATRIBUCIONES.md).
+
+| # | Requisito del curso | Evidencia en este repositorio |
+|---|---|---|
+| R1 | Funciona y es público | App: https://radio-epiis-unamba.duckdns.org · Escucha: https://radio-epiis-unamba.duckdns.org/escuchar · Módulo de IA: https://radio-epiis-unamba.duckdns.org/ia · Repositorio público con [LICENSE](LICENSE) |
+| R2 | Componente propio en AWS | App Astro + Node.js (API, WebSocket, AutoDJ y recomendador con IA) en contenedor sobre EC2 `us-east-2` con Docker Compose · [DEPLOYMENT_AWS.md](docs/DEPLOYMENT_AWS.md) · [ADR-0003](docs/adr/ADR-0003-arquitectura-infraestructura.md) |
+| R3 | Observable | Dashboard de CloudWatch `RADIO-EPIIS-Observabilidad` (solicitudes, errores 5xx y latencia) y alarma `RADIO-EPIIS-Errores-5xx` · [ADR-0005](docs/adr/ADR-0005-seguridad-observabilidad.md) |
+| R4 | IA justificada con números | 20 casos: sin IA 15/20 (75 %) vs. Gemini 3.5 Flash-Lite 19/20 (95 %); latencia media 1,69 s; costo USD 0,037 · [ADR-0004](docs/adr/ADR-0004-componente-ia.md) · [IA_VALIDACION.md](docs/IA_VALIDACION.md) · [evidencia JSON](docs/evidence/gemini-summary.json) |
+| R5 | Documentado | [docs/DEVLOG.md](docs/DEVLOG.md) (ficha, bitácora y cierre) · [docs/adr/](docs/adr/) con 4 ADR obligatorios + 1 complementario · C4 de [contexto](docs/C4-context.md) y de [contenedores](docs/C4-containers.md) |
+| R6 | Aporte de cada integrante | Presentación individual en la hackatón: según el curso, R6 se reemplaza por el historial de commits |
+
+**ADR del curso**
+
+| ADR | Pregunta | Archivo |
+|---|---|---|
+| ADR-0001 · Estilo arquitectónico | ¿Monolito modular, servicios o sin servidor? | [ADR-0001-estilo-arquitectonico.md](docs/adr/ADR-0001-estilo-arquitectonico.md) |
+| ADR-0002 · Datos | ¿Dónde se guardan y qué pasa si la base falla? | [ADR-0002-datos.md](docs/adr/ADR-0002-datos.md) |
+| ADR-0003 · Arquitectura e infraestructura | ¿Dónde corre cada pieza y qué costaría cambiarlo? | [ADR-0003-arquitectura-infraestructura.md](docs/adr/ADR-0003-arquitectura-infraestructura.md) |
+| ADR-0004 · Componente de IA | ¿IA en qué funciones, qué modelo, cuánto cuesta, qué pasa si se equivoca? | [ADR-0004-componente-ia.md](docs/adr/ADR-0004-componente-ia.md) |
+| ADR-0005 · Seguridad y observabilidad (complementario) | ¿Cómo se protege y se observa en producción? | [ADR-0005-seguridad-observabilidad.md](docs/adr/ADR-0005-seguridad-observabilidad.md) |
+
 ## Presentación en SLAY HACKS 2026
 
 - **Participante de esta entrega:** Jhosep Emilio Paniagua Ferrel.
