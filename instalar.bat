@@ -30,6 +30,9 @@ if errorlevel 1 (
 )
 echo.
 echo  [3/3] Construyendo la aplicacion...
+rem Descarga ~30 canciones libres de Jamendo para que la radio suene en esta PC (el catalogo de prueba no trae audio)
+if not defined JAMENDO_CLIENT_ID set JAMENDO_CLIENT_ID=423372d0
+set JAMENDO_EN_BUILD=si
 call npm run build || (echo  [X] Fallo la construccion & pause & exit /b 1)
 echo.
 echo  ==== Listo. Para abrir la radio ejecuta iniciar.bat ====
