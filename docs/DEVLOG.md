@@ -95,6 +95,8 @@
 **Salió mal:** Gemini respondió `HTTP 503: gemini-3.5-flash-lite is currently experiencing high demand` y la página solo mostraba «No se pudo completar la recomendación».
 **Decidimos:** reintentar dos veces ante 503/429 (esperas de 1,5 s y 4 s) y, si aun así falla, mostrar la selección del recomendador por reglas marcada como «Respaldo sin IA». El locutor sigue aprobando cada canción. → [ADR-0004](adr/ADR-0004-componente-ia.md)
 **Evidencia:** prueba con un `fetch` simulado: 3 llamadas antes de rendirse; `npm run build` sin errores; commit c31d762.
+**Después:** al desplegarlo salió «No hay canciones candidatas»: la consulta leía solo 1000 filas y las ~30 canciones de Jamendo (las únicas con audio en la EC2) quedaban fuera. Subimos el límite (c4a9f8f), relajamos el filtro de 2 h cuando vacía la lista y añadimos una cadena de modelos (3.5 Flash-Lite → 3.1 Flash-Lite → 3.5 Flash).
+**Resultado:** a las 11:49 `/ia` en https://18-190-13-169.sslip.io respondió con gemini-3.5-flash-lite en 1489 ms y 8 sugerencias.
 
 ---
 
