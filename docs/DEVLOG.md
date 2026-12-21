@@ -75,6 +75,13 @@
 **Decidimos:** copiar el repositorio a la cuenta del autor, reordenar los ADR (estilo, datos, arquitectura e infraestructura, IA y uno complementario de seguridad), agregar la licencia MIT, completar este devlog y marcar con la etiqueta `hackaton-envio` el estado del código al cierre de la hackatón.
 **Evidencia:** commits del 2026-12-20 en este repositorio.
 
+### 2026-12-20 · Jhosep Emilio Paniagua Ferrel
+
+**Intentamos:** que toda recomendación aprobada pueda sonar de verdad y que la radio no quede en silencio.
+**Salió mal:** Gemini elegía entre las 1000 canciones de MySQL, pero AzuraCast solo tiene las de Jamendo; al aprobar una que no estaba, salía «no está en la biblioteca de AzuraCast». Además, el reproductor de respaldo elegía canciones cuyo archivo ya no existía en el servidor (el disco se borra en cada despliegue) y los oyentes no escuchaban nada; y una ruta inexistente mostraba «Cannot GET» en vez de la vista 404.
+**Decidimos:** pasar a Gemini solo candidatas reproducibles (las que están en la biblioteca de AzuraCast cuando está conectado, o las que tienen su archivo en el servidor si no); que el respaldo, la cola y el modo sin conexión descarten audios ausentes; servir la vista 404 propia. → [ADR-0004](adr/ADR-0004-componente-ia.md)
+**Evidencia:** `astro build` correcto y las 24 pruebas (`node --test tests/*.test.mjs`) aprobadas después del cambio.
+
 ---
 
 ## C. Cierre

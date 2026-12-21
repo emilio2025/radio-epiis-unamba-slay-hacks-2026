@@ -3,6 +3,8 @@ import { sql, uno } from '../../../lib/db';
 import { programaEn } from '../../../lib/radio';
 import { rankCandidates } from '../../../lib/recommender.mjs';
 import { GeminiApiError, recommendWithGemini } from '../../../lib/gemini.mjs';
+import { azuraConfigurado, archivosAzura } from '../../../lib/azuracast';
+import { audioDisponible } from '../../../lib/audios';
 
 export const POST = seguro(async ({ request, locals }) => {
   if (!locals.usuario) return error(401, 'Inicia sesion para utilizar Radio EPIIS AI.');
@@ -33,7 +35,7 @@ export const POST = seguro(async ({ request, locals }) => {
 
   const canciones = await sql<any>(`
     SELECT c.id, c.titulo, c.artista_id, a.nombre AS artista, g.nombre AS genero,
-           au.duracion_s AS duracion,
+           au.duracion_s AS duracion, au.archivo,
            COALESCE(e.reproducciones_7d, 0) AS reproducciones_7d,
            e.ultima_emision,
            COALESCE(p.pedidos_7d, 0) AS pedidos_7d,
@@ -61,6 +63,18 @@ export const POST = seguro(async ({ request, locals }) => {
      LIMIT 1000
   `, [listaId ?? 0]);
 
+  // Solo se recomiendan canciones que de verdad pueden sonar: con AzuraCast conectado, las que están en su
+  // biblioteca (si no, al aprobarla saldría «no está en la biblioteca de AzuraCast»); sin AzuraCast, las que
+  // tienen su archivo en este servidor (el respaldo propio no puede tocar un archivo que no existe).
+  const nombre = (a: string) => String(a ?? '').split('/').pop() ?? '';
+  let reproducibles = canciones.filter((c: any) => audioDisponible(c.archivo));
+  if (azuraConfigurado()) {
+    try {
+      const enAzura = new Set((await archivosAzura()).map((f) => nombre(f.path)));
+      reproducibles = canciones.filter((c: any) => String(c.archivo ?? '').startsWith('azuracast/') || enAzura.has(nombre(c.archivo)));
+    } catch { /* AzuraCast no responde: se usa el respaldo propio */ }
+  }
+
   const artistas = await sql<{ artista_id: number }>(`
     SELECT DISTINCT c.artista_id
       FROM emisiones e JOIN canciones c ON c.id = e.cancion_id
@@ -69,8 +83,8 @@ export const POST = seguro(async ({ request, locals }) => {
 
   const generoNormalizado = (v: unknown) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase('es');
   const cancionesFiltradas = genero
-    ? canciones.filter((c: any) => generoNormalizado(c.genero) === generoNormalizado(genero))
-    : canciones;
+    ? reproducibles.filter((c: any) => generoNormalizado(c.genero) === generoNormalizado(genero))
+    : reproducibles;
   const rankingBase = rankCandidates(cancionesFiltradas, {
     genre: genero,
     recentArtistIds: artistas.map((a) => a.artista_id),

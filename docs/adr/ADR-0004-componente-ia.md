@@ -45,6 +45,7 @@ El resultado mide cumplimiento operativo de los criterios automatizados del conj
 ## Qué pasa cuando se equivoca o falla
 
 - El backend descarta cualquier ID que no esté entre las candidatas de MySQL y los duplicados, así que el modelo no puede inventar canciones.
+- Desde el 2026-12-20 las candidatas son solo canciones reproducibles: con AzuraCast conectado, las que están en su biblioteca; sin AzuraCast, las que tienen su archivo en el servidor.
 - El locutor aprueba cada canción antes de encolarla; una mala recomendación no llega al aire sola.
 - Si Gemini no responde, la radio sigue con el AutoDJ y el locutor puede usar el recomendador determinista.
 
