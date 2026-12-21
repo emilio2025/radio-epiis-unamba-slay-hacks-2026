@@ -19,7 +19,7 @@ Esta sección reúne lo que pide el curso. Repositorio de entrega: https://githu
 
 | # | Requisito del curso | Evidencia en este repositorio |
 |---|---|---|
-| R1 | Funciona y es público | App: https://radio-epiis-unamba.duckdns.org · Escucha: https://radio-epiis-unamba.duckdns.org/escuchar · Módulo de IA: https://radio-epiis-unamba.duckdns.org/ia · Repositorio público con [LICENSE](LICENSE) |
+| R1 | Funciona y es público | App: https://18-190-13-169.sslip.io · Escucha: https://18-190-13-169.sslip.io/escuchar · Módulo de IA: https://18-190-13-169.sslip.io/ia · Repositorio público con [LICENSE](LICENSE) |
 | R2 | Componente propio en AWS | App Astro + Node.js (API, WebSocket, AutoDJ y recomendador con IA) en contenedor sobre EC2 `us-east-2` con Docker Compose, declarada en CloudFormation ([`deploy/aws/radio-epiis-aws.yaml`](deploy/aws/radio-epiis-aws.yaml), [guía](docs/GUIA_DESPLIEGUE_AWS.md)) · [DEPLOYMENT_AWS.md](docs/DEPLOYMENT_AWS.md) · [ADR-0003](docs/adr/ADR-0003-arquitectura-infraestructura.md) |
 | R3 | Observable | Dashboard de CloudWatch `RADIO-EPIIS-Observabilidad` (solicitudes, errores 5xx y latencia) y alarma `RADIO-EPIIS-Errores-5xx` · [ADR-0005](docs/adr/ADR-0005-seguridad-observabilidad.md) |
 | R4 | IA justificada con números | 20 casos: sin IA 15/20 (75 %) vs. Gemini 3.5 Flash-Lite 19/20 (95 %); latencia media 1,69 s; costo USD 0,037 · [ADR-0004](docs/adr/ADR-0004-componente-ia.md) · [IA_VALIDACION.md](docs/IA_VALIDACION.md) · [evidencia JSON](docs/evidence/gemini-summary.json) |
@@ -41,9 +41,9 @@ Esta sección reúne lo que pide el curso. Repositorio de entrega: https://githu
 - **Participante de esta entrega:** Jhosep Emilio Paniagua Ferrel.
 - **Modalidad declarada:** individual.
 - **Proyecto de origen:** Radio EPIIS, desarrollado en el contexto académico del Grupo 1 (G1 NOOBMASTER), curso de Interacción Humano Computador, UNAMBA. Se conservan los créditos que figuran en el README original.
-- **Aplicación publicada:** https://radio-epiis-unamba.duckdns.org/
-- **Experiencia de escucha:** https://radio-epiis-unamba.duckdns.org/escuchar
-- **Módulo de IA:** https://radio-epiis-unamba.duckdns.org/ia
+- **Aplicación publicada:** https://18-190-13-169.sslip.io/
+- **Experiencia de escucha:** https://18-190-13-169.sslip.io/escuchar
+- **Módulo de IA:** https://18-190-13-169.sslip.io/ia
 
 ### Integración de IA generativa
 

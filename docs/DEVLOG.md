@@ -87,7 +87,7 @@
 **Intentamos:** preparar la demo de la sustentación sobre el despliegue en AWS.
 **Salió mal:** la EC2 de producción ya no existe: la cuenta de AWS donde estaba ya no está disponible y `radio-epiis-unamba.duckdns.org` no carga. Rehacerla a mano (Docker, Caddy, CloudWatch Agent, filtros, panel y alarma) tomaría horas y es fácil olvidar un paso.
 **Decidimos:** declarar toda la infraestructura en una plantilla de CloudFormation, con dominio `sslip.io`, sin SSH (Session Manager) y una alarma nueva para la caída del servidor. → [ADR-0003](adr/ADR-0003-arquitectura-infraestructura.md), [ADR-0005](adr/ADR-0005-seguridad-observabilidad.md)
-**Evidencia:** `cfn-lint` sin errores sobre `deploy/aws/radio-epiis-aws.yaml`; guía en [GUIA_DESPLIEGUE_AWS.md](GUIA_DESPLIEGUE_AWS.md). La URL nueva se registra al desplegar.
+**Evidencia:** `cfn-lint` sin errores sobre `deploy/aws/radio-epiis-aws.yaml`; guía en [GUIA_DESPLIEGUE_AWS.md](GUIA_DESPLIEGUE_AWS.md). El stack `radio-epiis` (us-east-2) llegó a CREATE_COMPLETE en 3 minutos (11:06 → 11:09); la radio responde por HTTPS en https://18-190-13-169.sslip.io y `/escuchar` carga con su título.
 
 ---
 
