@@ -85,12 +85,18 @@ export const POST = seguro(async ({ request, locals }) => {
   const cancionesFiltradas = genero
     ? reproducibles.filter((c: any) => generoNormalizado(c.genero) === generoNormalizado(genero))
     : reproducibles;
-  const rankingBase = rankCandidates(cancionesFiltradas, {
+  const rankear = (lista: any[], evitar: boolean) => rankCandidates(lista, {
     genre: genero,
     recentArtistIds: artistas.map((a) => a.artista_id),
-    avoidRecent: evitarRecientes,
+    avoidRecent: evitar,
     limit: 20,
   });
+  // Si la biblioteca que puede sonar en este servidor es pequeña, el filtro de 2 h puede vaciarla:
+  // entonces se relaja (se avisa en el contexto) en vez de dejar al locutor sin sugerencias.
+  let rankingBase = rankear(cancionesFiltradas, evitarRecientes);
+  let filtroRelajado = false;
+  if (!rankingBase.length && evitarRecientes) { rankingBase = rankear(cancionesFiltradas, false); filtroRelajado = rankingBase.length > 0; }
+  if (!rankingBase.length && !genero && reproducibles.length === 0) { rankingBase = rankear(canciones.filter((c: any) => c.archivo), false); filtroRelajado = rankingBase.length > 0; }
 
   const candidatos = rankingBase.map((c: any) => ({
     id: Number(c.id),
@@ -113,7 +119,8 @@ export const POST = seguro(async ({ request, locals }) => {
     programa: programa?.nombre ?? 'AutoDJ',
     lista: lista?.nombre ?? null,
     genero_solicitado: genero || null,
-    evitar_canciones_ultimas_2h: evitarRecientes,
+    evitar_canciones_ultimas_2h: evitarRecientes && !filtroRelajado,
+    filtro_relajado: filtroRelajado ? 'No quedaban canciones fuera de las últimas 2 h: se incluyeron también las recientes.' : null,
     ventana_de_rotacion_dias: 7,
     ventana_de_artista_minutos: 60,
   };
