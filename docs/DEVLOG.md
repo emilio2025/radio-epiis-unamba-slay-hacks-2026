@@ -2,7 +2,7 @@
 
 **Autor de las entradas:** Jhosep Emilio Paniagua Ferrel (modalidad declarada en la hackatón: individual).
 
-**Procedencia.** El proyecto de partida es Radio EPIIS, trabajo académico del Grupo 1 (G1 NOOBMASTER) del curso de Interacción Humano Computador de la UNAMBA, cuyo README acredita a Jhosep Emilio Paniagua Ferrel y Jeancarlos David Barauna Lucana. Esta bitácora registra la adaptación a SLAY HACKS (IA, AWS y observabilidad) y no atribuye todo el código previo a la adaptación. El historial de commits empieza con la importación del 2026-12-06; no se reconstruye un historial anterior inexistente.
+**Procedencia.** El proyecto de partida es Radio EPIIS, del Grupo 1 (G1 NOOBMASTER) de la UNAMBA, cuyo README acredita a Jhosep Emilio Paniagua Ferrel y Jeancarlos David Barauna Lucana. Esta bitácora registra la adaptación a SLAY HACKS (IA, AWS y observabilidad) y no atribuye todo el código previo a la adaptación. El historial de commits empieza con la importación del 2026-12-06; no se reconstruye un historial anterior inexistente.
 
 ---
 
@@ -10,7 +10,7 @@
 
 **El problema y para quién.** Las radios universitarias y comunitarias de Apurímac las operan estudiantes y locutores sin formación técnica. Las herramientas de radio de código abierto, como AzuraCast, están pensadas para técnicos. El locutor necesita saber qué suena, qué viene y qué poner al aire sin repetir siempre los mismos artistas ni dejar de lado los pedidos de los oyentes.
 
-**Por qué lo elegimos (evidencia).** Radio EPIIS ya opera como la radio de la Escuela de Ingeniería Informática y Sistemas de la UNAMBA (proyecto del curso de IHC). Hoy el locutor arma la selección musical a mano, y los oyentes envían pedidos y saludos que hay que atender durante el programa; las pruebas de usabilidad del curso (Think-Aloud y SUS) se hicieron sobre la versión académica.
+**Por qué lo elegimos (evidencia).** Radio EPIIS ya opera como la radio de la Escuela de Ingeniería Informática y Sistemas de la UNAMBA. Hoy el locutor arma la selección musical a mano, y los oyentes envían pedidos y saludos que hay que atender durante el programa.
 
 **Hackatón elegida y por qué.** SLAY HACKS 2026 (cierre 7 dic, 5:00 p. m. hora de Perú): es solo para estudiantes, de tema libre con IA para un problema real, y acepta un sistema existente mejorado con IA.
 
@@ -63,7 +63,7 @@
 
 ### 2026-12-16 · Jhosep Emilio Paniagua Ferrel
 
-**Intentamos:** conectar esta versión con AzuraCast, el motor de transmisión que corre en la laptop de la cabina, sin afectar la radio del curso de IHC.
+**Intentamos:** conectar esta versión con AzuraCast, el motor de transmisión que corre en la laptop de la cabina, sin afectar la estación de radio que ya estaba en uso.
 **Salió mal:** si las dos versiones controlaran la misma estación, al aplicar la parrilla una borraría las listas de la otra. Además, el `docker-compose.yml` no pasaba al contenedor las variables de AzuraCast y Jamendo.
 **Decidimos:** crear en AzuraCast una estación aparte (`radio_epiis_ia`, zona horaria America/Lima) con su propia clave de API, y pasar `AZURACAST_URL`, `AZURACAST_ESTACION`, `AZURACAST_KEY` y `JAMENDO_CLIENT_ID` al servicio `app`.
 **Evidencia:** estación creada en el panel de AzuraCast; la configuración de variables queda como paso pendiente en la EC2.

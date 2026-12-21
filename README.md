@@ -2,7 +2,7 @@
 
 **Presentación SLAY HACKS 2026:** Jhosep Emilio Paniagua Ferrel · participación individual.
 
-**Origen académico:** Grupo 1 (G1 NOOBMASTER) · Interacción Humano Computador · UNAMBA.
+**Curso:** Arquitectura de Software (AIS86) · UNAMBA · proyecto final.
 
 **Créditos consignados en el README del proyecto académico original:** Jhosep Emilio Paniagua Ferrel · Jeancarlos David Barauna Lucana. Estos créditos se conservan como referencia del origen del proyecto y no se modifican por la modalidad individual de esta presentación.
 
@@ -40,7 +40,7 @@ Esta sección reúne lo que pide el curso. Repositorio de entrega: https://githu
 
 - **Participante de esta entrega:** Jhosep Emilio Paniagua Ferrel.
 - **Modalidad declarada:** individual.
-- **Proyecto de origen:** Radio EPIIS, desarrollado en el contexto académico del Grupo 1 (G1 NOOBMASTER), curso de Interacción Humano Computador, UNAMBA. Se conservan los créditos que figuran en el README original.
+- **Proyecto base:** Radio EPIIS (G1 NOOBMASTER, UNAMBA). Se conservan los créditos que figuran en el README original.
 - **Aplicación publicada:** https://18-190-13-169.sslip.io/
 - **Experiencia de escucha:** https://18-190-13-169.sslip.io/escuchar
 - **Módulo de IA:** https://18-190-13-169.sslip.io/ia
