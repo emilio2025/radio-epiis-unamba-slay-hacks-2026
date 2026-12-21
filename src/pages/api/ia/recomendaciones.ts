@@ -118,15 +118,24 @@ export const POST = seguro(async ({ request, locals }) => {
     ventana_de_artista_minutos: 60,
   };
 
+  // Cadena de modelos: si el principal está saturado (503/429), se prueba el siguiente de la misma familia.
+  const respaldos = (process.env.GEMINI_MODELOS_RESPALDO ?? 'gemini-3.1-flash-lite,gemini-3.5-flash')
+    .split(',').map((m) => m.trim()).filter((m) => m && m !== model);
+  const modelos = [model, ...respaldos];
+  let modeloUsado = model;
   try {
-    const ai = await recommendWithGemini({
-      apiKey,
-      model,
-      solicitud,
-      contexto,
-      candidatos,
-      limite,
-    });
+    let ai: any;
+    for (let i = 0; ; i++) {
+      modeloUsado = modelos[i];
+      try {
+        ai = await recommendWithGemini({ apiKey, model: modeloUsado, solicitud, contexto, candidatos, limite });
+        break;
+      } catch (e: any) {
+        const saturado = e instanceof GeminiApiError && /^(503|429|500|UNAVAILABLE|RESOURCE_EXHAUSTED|INTERNAL|NOT_FOUND|404)$/.test(String(e.providerCode));
+        if (!saturado || i + 1 >= modelos.length) throw e;
+        console.warn(JSON.stringify({ event: 'radio_epiis.gemini_fallback', from: modeloUsado, to: modelos[i + 1], code: e.providerCode }));
+      }
+    }
 
     const porId = new Map(candidatos.map((c) => [c.id, c]));
     const vistos = new Set<number>();
@@ -151,7 +160,7 @@ export const POST = seguro(async ({ request, locals }) => {
     console.info(JSON.stringify({
       event: 'radio_epiis.gemini_recommendations',
       provider: 'Google Gemini API',
-      model,
+      model: modeloUsado,
       elapsed_ms: elapsed,
       candidates: candidatos.length,
       recommendations: items.length,
@@ -162,7 +171,7 @@ export const POST = seguro(async ({ request, locals }) => {
 
     return json({
       proveedor: 'Google Gemini API',
-      modelo: model,
+      modelo: modeloUsado,
       interfaz: 'Interactions API',
       latencia_ms: elapsed,
       contexto,
@@ -193,7 +202,7 @@ export const POST = seguro(async ({ request, locals }) => {
       });
       return json({
         proveedor: 'Respaldo sin IA (reglas)',
-        modelo: `${model} no disponible`,
+        modelo: `${modelos.join(', ')} no disponibles`,
         interfaz: 'Recomendador por reglas',
         respaldo: true,
         latencia_ms: Date.now() - started,

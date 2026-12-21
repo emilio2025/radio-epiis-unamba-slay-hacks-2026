@@ -91,8 +91,8 @@ export async function recommendWithGemini({
     store: false,
   };
 
-  // Gemini responde 503 (alta demanda) o 429 de forma pasajera: se reintenta dos veces con espera creciente.
-  const ESPERAS_MS = [1500, 4000];
+  // Gemini responde 503 (alta demanda) o 429 de forma pasajera: se reintenta una vez; si sigue, el endpoint prueba otro modelo.
+  const ESPERAS_MS = [1500];
   let response;
   for (let intento = 0; ; intento++) {
   try {
