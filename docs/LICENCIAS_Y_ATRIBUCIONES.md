@@ -8,7 +8,7 @@ La visibilidad pública de un repositorio GitHub no concede por sí misma permis
 
 ## Atribución del proyecto de origen
 
-El README original identifica el proyecto como trabajo del Grupo 1 (G1 NOOBMASTER), del curso de Interacción Humano Computador de UNAMBA, y enumera a:
+El README original identifica el proyecto como trabajo del Grupo 1 (G1 NOOBMASTER) de la UNAMBA y enumera a:
 
 - Jhosep Emilio Paniagua Ferrel.
 - Jeancarlos David Barauna Lucana.
