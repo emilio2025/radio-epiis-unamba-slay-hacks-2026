@@ -89,6 +89,13 @@
 **Decidimos:** declarar toda la infraestructura en una plantilla de CloudFormation, con dominio `sslip.io`, sin SSH (Session Manager) y una alarma nueva para la caída del servidor. → [ADR-0003](adr/ADR-0003-arquitectura-infraestructura.md), [ADR-0005](adr/ADR-0005-seguridad-observabilidad.md)
 **Evidencia:** `cfn-lint` sin errores sobre `deploy/aws/radio-epiis-aws.yaml`; guía en [GUIA_DESPLIEGUE_AWS.md](GUIA_DESPLIEGUE_AWS.md). El stack `radio-epiis` (us-east-2) llegó a CREATE_COMPLETE en 3 minutos (11:06 → 11:09); la radio responde por HTTPS en https://18-190-13-169.sslip.io y `/escuchar` carga con su título.
 
+### 2026-12-21 · Jhosep Emilio Paniagua Ferrel (prueba en AWS)
+
+**Intentamos:** probar `/ia` en la EC2 recién creada.
+**Salió mal:** Gemini respondió `HTTP 503: gemini-3.5-flash-lite is currently experiencing high demand` y la página solo mostraba «No se pudo completar la recomendación».
+**Decidimos:** reintentar dos veces ante 503/429 (esperas de 1,5 s y 4 s) y, si aun así falla, mostrar la selección del recomendador por reglas marcada como «Respaldo sin IA». El locutor sigue aprobando cada canción. → [ADR-0004](adr/ADR-0004-componente-ia.md)
+**Evidencia:** prueba con un `fetch` simulado: 3 llamadas antes de rendirse; `npm run build` sin errores; commit c31d762.
+
 ---
 
 ## C. Cierre
