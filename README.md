@@ -13,7 +13,7 @@ Sistema web completo de una radio: AutoDJ real, biblioteca de 1000 canciones en 
 Esta sección reúne lo que pide el curso. Repositorio de entrega: https://github.com/emilio2025/radio-epiis-unamba-slay-hacks-2026 (copia del repositorio de trabajo [222174-Johan/radio-epiis-unamba-slay-hacks-2026](https://github.com/222174-Johan/radio-epiis-unamba-slay-hacks-2026)).
 
 - **Hackatón elegida:** SLAY HACKS 2026 (solo estudiantes, IA para un problema real; cierre el 7 de diciembre a las 5:00 p. m. hora de Perú).
-- **Envío en Devpost:** _PENDIENTE: pegar aquí el enlace del envío (devpost.com/software/…)._
+- **Envío en Devpost:** aún no enviado. Cierre de SLAY HACKS 2026: 25 de diciembre de 2026, 17:00 (hora de Lima). El enlace (devpost.com/software/…) se agregará aquí al enviarlo.
 - **Código enviado a la hackatón:** rama [`hackaton-envio`](../../tree/hackaton-envio), commit `4a6d13c` (estado del código al cierre; las mejoras posteriores son solo para el curso). La etiqueta se crea con `git tag hackaton-envio 4a6d13c && git push --tags`.
 - **Licencia:** [MIT](LICENSE) para el código; audios e imágenes según [atribuciones](docs/LICENCIAS_Y_ATRIBUCIONES.md).
 
