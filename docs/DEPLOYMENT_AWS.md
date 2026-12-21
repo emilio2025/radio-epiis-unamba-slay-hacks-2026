@@ -1,5 +1,7 @@
 # Despliegue de producción en AWS
 
+> **Actualización 2026-12-21.** La EC2 descrita abajo (cuenta original, `radio-epiis-unamba.duckdns.org`) ya no existe. El despliegue vigente se crea con la plantilla de CloudFormation [`deploy/aws/radio-epiis-aws.yaml`](../deploy/aws/radio-epiis-aws.yaml): misma arquitectura (EC2 + Docker Compose + Caddy + MySQL + CloudWatch), dominio `sslip.io`, sin SSH. Pasos en [GUIA_DESPLIEGUE_AWS.md](GUIA_DESPLIEGUE_AWS.md).
+
 ## Entorno observado
 
 - Proveedor: AWS.

@@ -41,3 +41,7 @@ La radio se expone a Internet y necesita HTTPS, gestión segura de secretos, aut
 - La gestión de secretos evita incluir claves de Gemini, AzuraCast o base de datos en Git.
 - CloudWatch aporta evidencia operativa de solicitudes, errores y latencia.
 - La exposición SSH global y la política de datos faltantes deben considerarse al explicar las limitaciones de seguridad y observabilidad.
+
+## Actualización 2026-12-21
+
+En el despliegue con CloudFormation el grupo de seguridad ya no abre el puerto 22: la administración se hace con AWS Systems Manager Session Manager. Se agregó la alarma `RADIO-EPIIS-Servidor-caido` (comprobación de estado de EC2, datos faltantes tratados como incumplimiento), que cubre el límite señalado arriba: la alarma de 5xx no detecta una caída total. Las claves (Gemini, contraseñas) se pasan como parámetros `NoEcho` y quedan en `/opt/radio/.env` con permisos 600; siguen visibles en los datos de usuario de la instancia para quien tenga permisos de lectura de EC2 en la cuenta.

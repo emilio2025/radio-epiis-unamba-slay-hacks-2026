@@ -1,0 +1,232 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Radio EPIIS con IA (SLAY HACKS 2026 / AIS86): EC2 con Docker Compose (app Astro + Node.js, MySQL 8.4,
+  Nginx y Caddy con HTTPS en un dominio sslip.io), CloudWatch Agent, panel de peticiones, errores 5xx y
+  latencia, y alarma de errores 5xx. Se despliega en la VPC por defecto de la región.
+
+Parameters:
+  GeminiApiKey:
+    Type: String
+    NoEcho: true
+    MinLength: 10
+    Description: Clave de la API de Google Gemini (aistudio.google.com > Get API key).
+  ClaveAdministrador:
+    Type: String
+    NoEcho: true
+    MinLength: 8
+    Description: Contraseña que tendrá admin@epiis.pe en este servidor (mínimo 8 caracteres).
+  ClaveOperador:
+    Type: String
+    NoEcho: true
+    MinLength: 8
+    Description: Contraseña que tendrá operador@epiis.pe en este servidor (mínimo 8 caracteres).
+  AzuraCastKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Opcional. Clave de API de AzuraCast (estación radio_epiis_ia). Déjala vacía si no usarán AzuraCast.
+  AzuraCastUrl:
+    Type: String
+    Default: https://emilio16.tail80f8cf.ts.net
+    Description: Dirección pública de AzuraCast (túnel de Tailscale de la laptop de la cabina).
+  Repositorio:
+    Type: String
+    Default: https://github.com/emilio2025/radio-epiis-unamba-slay-hacks-2026
+    Description: Repositorio público que se clona en el servidor.
+  TipoInstancia:
+    Type: String
+    Default: m7i-flex.large
+    AllowedValues: [m7i-flex.large, c7i-flex.large, t3.small, t3.medium]
+    Description: m7i-flex.large (8 GB) entra en el plan gratuito de las cuentas nuevas y compila sin problemas.
+  ImagenUbuntu:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+
+Conditions:
+  ConAzuraCast: !Not [!Equals [!Ref AzuraCastKey, '']]
+
+Resources:
+  GrupoLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /radio-epiis/https-access
+      RetentionInDays: 7
+
+  RolServidor:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+
+  PerfilServidor:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref RolServidor]
+
+  GrupoSeguridad:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Radio EPIIS - solo HTTP y HTTPS publicos (sin SSH; administracion por Session Manager)
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0 }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0 }
+
+  IpFija:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+
+  Servidor:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref ImagenUbuntu
+      InstanceType: !Ref TipoInstancia
+      IamInstanceProfile: !Ref PerfilServidor
+      SecurityGroupIds: [!GetAtt GrupoSeguridad.GroupId]
+      MetadataOptions: { HttpTokens: required }
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs: { VolumeSize: 30, VolumeType: gp3, Encrypted: true }
+      Tags:
+        - { Key: Name, Value: radio-epiis }
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            set -euo pipefail
+            exec > >(tee /var/log/radio-epiis-instalacion.log) 2>&1
+            export DEBIAN_FRONTEND=noninteractive
+            # 1) Docker y Git
+            apt-get update -y
+            apt-get install -y ca-certificates curl git
+            curl -fsSL https://get.docker.com | sh
+            systemctl enable --now docker
+            # 2) Código
+            git clone --depth 1 ${Repositorio} /opt/radio
+            cd /opt/radio
+            # 3) Variables (el archivo queda solo para root)
+            umask 077
+            cat > .env <<'FIN_ENV'
+            DB_PASSWORD=__DBPASS__
+            RADIO_ADMIN_PASSWORD=${ClaveAdministrador}
+            RADIO_OPERATOR_PASSWORD=${ClaveOperador}
+            GEMINI_API_KEY=${GeminiApiKey}
+            GEMINI_MODEL=gemini-3.5-flash-lite
+            JAMENDO_CLIENT_ID=423372d0
+            DOMINIO=${Dominio}
+            AZURACAST_URL=${UrlAzura}
+            AZURACAST_ESTACION=radio_epiis_ia
+            AZURACAST_KEY=${AzuraCastKey}
+            FIN_ENV
+            sed -i "s/__DBPASS__/$(openssl rand -hex 24)/" .env
+            chmod 600 .env
+            # 4) Levantar la radio (db, app, web y caddy con HTTPS de Let's Encrypt)
+            docker compose -p radio up -d --build
+            # 5) CloudWatch Agent: envía el log de acceso de Caddy al grupo /radio-epiis/https-access
+            curl -fsSL -o /tmp/cwagent.deb https://amazoncloudwatch-agent.s3.amazonaws.com/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb
+            dpkg -i /tmp/cwagent.deb
+            cat > /opt/aws/amazon-cloudwatch-agent/etc/radio.json <<'FIN_CW'
+            {
+              "agent": { "run_as_user": "root" },
+              "logs": { "logs_collected": { "files": { "collect_list": [
+                { "file_path": "/var/lib/docker/volumes/radio_caddy_data/_data/radio-access-cloudwatch.log",
+                  "log_group_name": "/radio-epiis/https-access",
+                  "log_stream_name": "{instance_id}/caddy",
+                  "retention_in_days": 7 }
+              ] } } }
+            }
+            FIN_CW
+            /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/aws/amazon-cloudwatch-agent/etc/radio.json
+            echo "Radio EPIIS lista en https://${Dominio}"
+          - Dominio: !Join ['', [!Join ['-', !Split ['.', !Ref IpFija]], '.sslip.io']]
+            UrlAzura: !If [ConAzuraCast, !Ref AzuraCastUrl, '']
+
+  AsociarIp:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt IpFija.AllocationId
+      InstanceId: !Ref Servidor
+
+  # Métricas a partir del log JSON de Caddy
+  FiltroPeticiones:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref GrupoLogs
+      FilterPattern: '{ $.status = * }'
+      MetricTransformations:
+        - { MetricNamespace: RadioEPIIS, MetricName: Peticiones, MetricValue: '1', DefaultValue: 0 }
+  FiltroErrores:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref GrupoLogs
+      FilterPattern: '{ $.status >= 500 }'
+      MetricTransformations:
+        - { MetricNamespace: RadioEPIIS, MetricName: Errores5xx, MetricValue: '1', DefaultValue: 0 }
+  FiltroLatencia:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref GrupoLogs
+      FilterPattern: '{ $.duration = * }'
+      MetricTransformations:
+        - { MetricNamespace: RadioEPIIS, MetricName: LatenciaSegundos, MetricValue: '$.duration' }
+
+  AlarmaErrores:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: RADIO-EPIIS-Errores-5xx
+      AlarmDescription: Más de 3 respuestas 5xx en 5 minutos en la radio.
+      Namespace: RadioEPIIS
+      MetricName: Errores5xx
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  AlarmaServidor:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: RADIO-EPIIS-Servidor-caido
+      AlarmDescription: El servidor falla su comprobación de estado de EC2.
+      Namespace: AWS/EC2
+      MetricName: StatusCheckFailed
+      Dimensions: [{ Name: InstanceId, Value: !Ref Servidor }]
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 2
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: breaching
+
+  Panel:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: RADIO-EPIIS-Observabilidad
+      DashboardBody: !Sub |
+        {"widgets":[
+          {"type":"metric","x":0,"y":0,"width":8,"height":6,"properties":{"title":"Peticiones (por minuto)","region":"${AWS::Region}","view":"timeSeries","stat":"Sum","period":60,"metrics":[["RadioEPIIS","Peticiones"]]}},
+          {"type":"metric","x":8,"y":0,"width":8,"height":6,"properties":{"title":"Errores 5xx","region":"${AWS::Region}","view":"timeSeries","stat":"Sum","period":60,"metrics":[["RadioEPIIS","Errores5xx"]],"annotations":{"horizontal":[{"label":"Umbral de la alarma (3 en 5 min)","value":3}]}}},
+          {"type":"metric","x":16,"y":0,"width":8,"height":6,"properties":{"title":"Latencia (segundos)","region":"${AWS::Region}","view":"timeSeries","period":60,"metrics":[["RadioEPIIS","LatenciaSegundos",{"stat":"Average","label":"Promedio"}],["RadioEPIIS","LatenciaSegundos",{"stat":"p95","label":"P95"}]]}},
+          {"type":"alarm","x":0,"y":6,"width":24,"height":3,"properties":{"title":"Alarmas","alarms":["${AlarmaErrores.Arn}","${AlarmaServidor.Arn}"]}}
+        ]}
+
+Outputs:
+  UrlRadio:
+    Description: Dirección pública de la radio (HTTPS; tarda unos 10 minutos en estar lista)
+    Value: !Join ['', ['https://', !Join ['-', !Split ['.', !Ref IpFija]], '.sslip.io']]
+  UrlEscuchar:
+    Value: !Join ['', ['https://', !Join ['-', !Split ['.', !Ref IpFija]], '.sslip.io/escuchar']]
+  UrlIA:
+    Value: !Join ['', ['https://', !Join ['-', !Split ['.', !Ref IpFija]], '.sslip.io/ia']]
+  PanelCloudWatch:
+    Value: !Sub https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards/dashboard/RADIO-EPIIS-Observabilidad
+  Servidor:
+    Value: !Ref Servidor

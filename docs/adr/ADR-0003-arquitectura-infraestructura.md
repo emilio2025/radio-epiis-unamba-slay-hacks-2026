@@ -31,6 +31,10 @@ La hackatón y el curso piden una URL pública que funcione sin depender de la l
 
 **Costo de cambiar:** pasar a ECS Fargate solo cambia la infraestructura: la misma imagen Docker sirve, hay que crear task definitions, un ALB y mover MySQL a RDS (horas, más el costo mensual). Cambiar de proveedor de IA solo toca el módulo del recomendador. Cambiar el estilo arquitectónico (a microservicios) sí sería costoso: hay que separar el estado del AutoDJ y del WebSocket.
 
+## Actualización 2026-12-21: infraestructura como código
+
+La EC2 original dejó de existir junto con su cuenta. Para no depender de pasos manuales, toda la infraestructura (EC2, IP elástica, grupo de seguridad, rol IAM, logs, filtros de métricas, panel y alarmas) se declara en una plantilla de CloudFormation ([`deploy/aws/radio-epiis-aws.yaml`](../../deploy/aws/radio-epiis-aws.yaml)). El dominio pasa de DuckDNS a `sslip.io` (derivado de la IP elástica) y el SSH se reemplaza por Session Manager. Volver a crear el entorno en otra cuenta cuesta un *Create stack*; borrarlo, un *Delete stack*.
+
 ## Consecuencias
 
 \+ Producción en AWS con HTTPS y observabilidad, independiente de la laptop.

@@ -1,4 +1,4 @@
-radio-epiis-unamba.duckdns.org {
+{$DOMINIO} {
     log {
         output file /data/radio-access-cloudwatch.log {
             mode 0600

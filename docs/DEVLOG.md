@@ -82,6 +82,13 @@
 **Decidimos:** pasar a Gemini solo candidatas reproducibles (las que están en la biblioteca de AzuraCast cuando está conectado, o las que tienen su archivo en el servidor si no); que el respaldo, la cola y el modo sin conexión descarten audios ausentes; servir la vista 404 propia. → [ADR-0004](adr/ADR-0004-componente-ia.md)
 **Evidencia:** `astro build` correcto y las 24 pruebas (`node --test tests/*.test.mjs`) aprobadas después del cambio.
 
+### 2026-12-21 · Jhosep Emilio Paniagua Ferrel
+
+**Intentamos:** preparar la demo de la sustentación sobre el despliegue en AWS.
+**Salió mal:** la EC2 de producción ya no existe: la cuenta de AWS donde estaba ya no está disponible y `radio-epiis-unamba.duckdns.org` no carga. Rehacerla a mano (Docker, Caddy, CloudWatch Agent, filtros, panel y alarma) tomaría horas y es fácil olvidar un paso.
+**Decidimos:** declarar toda la infraestructura en una plantilla de CloudFormation, con dominio `sslip.io`, sin SSH (Session Manager) y una alarma nueva para la caída del servidor. → [ADR-0003](adr/ADR-0003-arquitectura-infraestructura.md), [ADR-0005](adr/ADR-0005-seguridad-observabilidad.md)
+**Evidencia:** `cfn-lint` sin errores sobre `deploy/aws/radio-epiis-aws.yaml`; guía en [GUIA_DESPLIEGUE_AWS.md](GUIA_DESPLIEGUE_AWS.md). La URL nueva se registra al desplegar.
+
 ---
 
 ## C. Cierre

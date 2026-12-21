@@ -18,7 +18,10 @@ services:
       - radio
 
   app:
-    build: .
+    build:
+      context: .
+      args:
+        JAMENDO_CLIENT_ID: ${JAMENDO_CLIENT_ID:-}
     restart: unless-stopped
     depends_on:
       db:
@@ -38,6 +41,10 @@ services:
       AVISAR_TUNEL: "no"
       RADIO_ADMIN_PASSWORD: ${RADIO_ADMIN_PASSWORD:?}
       RADIO_OPERATOR_PASSWORD: ${RADIO_OPERATOR_PASSWORD:?}
+      JAMENDO_CLIENT_ID: ${JAMENDO_CLIENT_ID:-}
+      AZURACAST_URL: ${AZURACAST_URL:-}
+      AZURACAST_ESTACION: ${AZURACAST_ESTACION:-radio_epiis_ia}
+      AZURACAST_KEY: ${AZURACAST_KEY:-}
     networks:
       - radio
 
@@ -57,6 +64,8 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:-radio-epiis-unamba.duckdns.org}
     ports:
       - "80:80"
       - "443:443"
